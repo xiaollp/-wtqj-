@@ -1,14 +1,22 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/applications/create",
-    "pages/applications/list",
-    "pages/applications/detail",
-    "pages/applications/invitation",
-    "pages/friends/index",
-    "pages/friends/accept",
-    "pages/profile/index",
+    "pages/login/index",
+    "pages/home/index",
     "pages/groups/index",
+    "pages/profile/index",
+    "pages/friends/index",
+    "pages/friend-accept/index",
+    "pages/create/index",
+    "pages/list/index",
+    "pages/detail/index",
+    "pages/share/index",
+    "pages/accept/index",
+    "pages/approval/index",
+    "pages/history/index",
+    "pages/review/index",
+    "pages/inbox/index",
+    "pages/index/index",
+    "pages/example/index",
     "pages/groups/create",
     "pages/groups/detail",
     "pages/groups/invite",
@@ -23,15 +31,42 @@
     "pages/statistics/index",
     "pages/notifications/index",
     "pages/artifacts/index",
-    "pages/artifacts/detail"
+    "pages/artifacts/detail",
+    "pages/groups/select",
+    "pages/friends/accept",
+    "pages/applications/invitation",
+    "pages/applications/detail"
   ],
   "window": {
-    "backgroundColor": "#F0F5F7",
-    "navigationBarBackgroundColor": "#F0F5F7",
     "navigationBarTitleText": "消费审批",
-    "navigationBarTextStyle": "black"
+    "navigationBarBackgroundColor": "#f6f6f6",
+    "navigationBarTextStyle": "black",
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#f3f6f9"
   },
-  "style": "v2",
+  "tabBar": {
+    "color": "#73818b",
+    "selectedColor": "#07a854",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/groups/index",
+        "text": "小组"
+      },
+      {
+        "pagePath": "pages/comments/ranking",
+        "text": "锐评榜"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
   "sitemapLocation": "sitemap.json",
+  "style": "v2",
   "lazyCodeLoading": "requiredComponents"
 }

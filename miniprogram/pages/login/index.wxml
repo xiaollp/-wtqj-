@@ -1,0 +1,18 @@
+﻿<view class="page welcome">
+  <view class="brand">消费审批</view><view class="intro">每次消费，多一份思考。记录想买的东西，听听好友的建议。</view>
+  <view class="card">
+    <button class="avatar-button" open-type="chooseAvatar" bindchooseavatar="avatar" binderror="avatarError" disabled="{{busy}}"><image class="avatar-image" src="{{avatarPath || '/images/avatar.png'}}" mode="aspectFill" /></button>
+    <view class="avatar-hint">选择头像 · 选填</view>
+    <form bindsubmit="enter"><text class="label">怎么称呼你</text><input name="nickname" type="nickname" value="{{nickname}}" bindinput="nickname" bindchange="nickname" bindblur="nickname" maxlength="64" placeholder="填写昵称，也可以稍后再说" disabled="{{busy}}" />
+      <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+      <button class="primary" form-type="submit" loading="{{busy}}" disabled="{{busy}}">{{busy ? '正在准备…' : '进入小程序'}}</button>
+    </form>
+    <button wx:if="{{busy && !entered}}" bindtap="cancel">取消</button>
+    <button wx:if="{{entered && errorText}}" bindtap="skipProfile" disabled="{{busy}}">稍后完善资料，先进入</button>
+    <view class="avatar-hint">头像和昵称均可跳过，不影响进入。</view>
+  </view>
+  <view class="mode">{{mock ? '离线体验 · 未验证云端身份' : '微信云开发模式'}}</view>
+  <view wx:if="{{credentialNote}}" class="avatar-hint">{{credentialNote}}</view>
+  <button class="privacy" bindtap="privacy">隐私与使用说明</button>
+</view>
+

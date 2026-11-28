@@ -1,47 +1,247 @@
 page {
-  --ink: #142a37;
-  --muted: #49636f;
-  --accent: #00656e;
-  --line: #d8e4e9;
-  --paper: #ffffff;
-  background: #f0f5f7;
-  color: var(--ink);
-  font: 28rpx/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f3f6f9;
+  color: #172b3a;
+  font-size: 28rpx
 }
-.screen { padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
-.hero { background: #143340; border-radius: 28rpx; color: #fff; padding: 40rpx 32rpx; margin-bottom: 28rpx; }
-.hero .muted { color: #cce0e4; }
-.title { font-size: 52rpx; font-weight: 750; line-height: 1.2; }
-.heading { font-size: 34rpx; font-weight: 700; line-height: 1.3; margin-bottom: 16rpx; }
-.muted { color: var(--muted); font-size: 25rpx; }
-.panel { background: var(--paper); border: 1rpx solid var(--line); border-radius: 22rpx; padding: 28rpx; margin-bottom: 20rpx; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 18rpx; }
-.stack { display: flex; flex-direction: column; gap: 18rpx; }
-.field { margin-bottom: 30rpx; }
-.label { display: block; font-weight: 650; margin-bottom: 10rpx; }
-.field:last-child { margin-bottom: 0; }
-.input { box-sizing: border-box; width: 100%; min-height: 84rpx; border-radius: 12rpx; background: #f0f5f7; padding: 16rpx 20rpx; font-size: 29rpx; }
-textarea.input { height: 200rpx; }
-.form-hint { margin-top: 8rpx; font-size: 25rpx; color: var(--muted); }
-.notice { padding: 20rpx; border-radius: 12rpx; background: #e1eef0; color: #234a51; margin: 14rpx 0; }
-.error { color: #8a281e; background: #fbecea; border-radius: 12rpx; padding: 16rpx; margin: 10rpx 0; overflow-wrap: anywhere; }
-.empty { padding: 30rpx 12rpx; color: var(--muted); text-align: center; }
-.btn { font-size: 28rpx; line-height: 1.3; padding: 21rpx 24rpx; min-height: 80rpx; border-radius: 14rpx; width: 100%; box-sizing: border-box; color: #fff; background: var(--accent); margin: 0; }
-.btn::after { border: 0; }
-.btn.soft { background: #e1eef0; color: #144751; }
-.btn.light { background: #f0f9fa; color: #143340; }
-.btn.danger { background: #fbecea; color: #8a281e; }
-.btn[disabled] { opacity: .6; }
-.inline { width: auto; max-width: 100%; flex-shrink: 0; }
-.options { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.option { padding: 13rpx 21rpx; border: 1rpx solid var(--line); border-radius: 12rpx; color: #244654; background: #fff; }
-.option.active { background: #e0eff0; border-color: #00656e; color: #004d54; font-weight: 650; }
-.item { padding: 20rpx 0; border-bottom: 1rpx solid var(--line); }
-.item:last-child { border-bottom: 0; }
-.amount { font-size: 46rpx; font-weight: 740; font-variant-numeric: tabular-nums; }
-.badge { background: #e6eef2; color: #294b5b; padding: 6rpx 14rpx; border-radius: 8rpx; font-size: 23rpx; flex: none; }
-.badge.PENDING { color: #704a0a; background: #fff1cd; }
-.badge.APPROVED { color: #135d44; background: #dff5ea; }
-.badge.REJECTED { color: #8a281e; background: #fbecea; }
-.description { white-space: pre-wrap; overflow-wrap: anywhere; }
-.thumb { width: 144rpx; height: 144rpx; border-radius: 12rpx; background: #e1eef0; }
+
+.page {
+  padding: 28rpx 28rpx 60rpx
+}
+
+.card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin: 22rpx 0;
+  box-shadow: 0 6rpx 26rpx #183b5608
+}
+
+.hero {
+  background: #123d48;
+  color: white;
+  padding: 42rpx 32rpx;
+  border-radius: 28rpx;
+  margin: 24rpx 0
+}
+
+.title {
+  font-size: 42rpx;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 16rpx
+}
+
+.heading {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  display: block
+}
+
+.muted {
+  color: #6c7e89;
+  font-size: 25rpx;
+  line-height: 1.7
+}
+
+.notice {
+  background: #e4f1ee;
+  color: #246454;
+  padding: 18rpx;
+  border-radius: 14rpx;
+  font-size: 24rpx
+}
+
+.error {
+  color: #ac3030;
+  background: #fff0ee;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  white-space: pre-wrap
+}
+
+button {
+  margin-top: 20rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  background: #eaf0f3;
+  color: #254759
+}
+
+button.primary {
+  background: #087f74;
+  color: white
+}
+
+button.danger {
+  color: #a63939;
+  background: #fff0ee
+}
+
+button[disabled] {
+  opacity: .45
+}
+
+button::after {
+  border: 0
+}
+
+input,
+textarea,
+.picker {
+  box-sizing: border-box;
+  background: #f4f7f9;
+  border: 1rpx solid #dde6eb;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  width: 100%;
+  margin: 16rpx 0;
+  min-height: 80rpx
+}
+
+textarea {
+  height: 240rpx;
+  line-height: 1.6
+}
+
+.label {
+  display: block;
+  margin-top: 26rpx;
+  font-weight: 500
+}
+
+.row {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #edf1f4
+}
+
+.badge {
+  color: #087f74;
+  font-weight: bold;
+  display: block;
+  margin: 12rpx 0
+}
+
+.price {
+  font-size: 46rpx;
+  font-weight: bold
+}
+
+.body {
+  white-space: pre-wrap;
+  line-height: 1.7
+}
+
+.thumb {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 12rpx
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0
+}
+
+.small {
+  font-size: 24rpx
+}
+
+.empty {
+  text-align: center;
+  padding: 50rpx 0;
+  color: #7d8b93
+}
+
+
+/* 统一设计变量：沿用 B 微信绿、浅灰底和白色分组。 */
+
+page {
+  --accent: #07a854;
+  --ink: #202124;
+  --muted: #73777b;
+  --surface: #fff;
+  --line: #ededed;
+  --radius: 16rpx;
+  background: #f6f6f6;
+  color: var(--ink);
+}
+
+.page {
+  padding: 32rpx 28rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.page .card {
+  border-radius: var(--radius);
+  box-shadow: none;
+  padding: 28rpx;
+  margin: 24rpx 0;
+}
+
+.page .hero {
+  background: transparent;
+  color: var(--ink);
+  padding: 20rpx 4rpx;
+}
+
+.page .title {
+  font-size: 42rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.page .muted {
+  color: var(--muted);
+}
+
+.page .notice {
+  background: #ecefed;
+  color: #69716c;
+  border-radius: 10rpx;
+  line-height: 1.75;
+}
+
+.page button {
+  border-radius: 10rpx;
+  min-height: 84rpx;
+}
+
+.page button.primary {
+  background: var(--accent);
+}
+
+.page button[disabled] {
+  background: #e7eae8;
+  color: #969b98;
+  opacity: 1;
+}
+
+.page input,
+.page textarea,
+.page .picker {
+  background: #f7f7f7;
+  border-color: var(--line);
+  border-radius: 10rpx;
+}
+
+.page .badge {
+  color: #078544;
+}
+
+.page .body,
+.page .heading,
+.screen .template-content {
+  overflow-wrap: break-word;
+}
+
+.share-card {
+  padding: 24rpx;
+  margin: 20rpx 0;
+  background: #f3f6f4;
+  border-radius: 12rpx;
+}
+.share-card text {
+  display: block;
+  margin-top: 12rpx;
+}

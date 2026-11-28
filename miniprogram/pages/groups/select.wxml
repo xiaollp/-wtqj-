@@ -1,0 +1,15 @@
+<view class="screen">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{mock}}" class="notice">Mock 演示 · 不会提交至云端</view>
+  <view wx:if="{{created}}" class="notice">申请已保存，请选择小组完成提交。</view>
+  <view wx:if="{{loading}}" class="muted">正在读取小组…</view>
+  <view class="hero">
+    <view class="title">选择监督小组</view>
+  </view>
+  <view class="error" wx:if="{{error}}">{{error}}</view><button class="panel" wx:for="{{items}}"
+    wx:key="group_id" data-id="{{item.group_id}}" bindtap="select">{{item.name}}</button>
+  <button wx:if="{{error}}" bindtap="load" disabled="{{loading}}">重试</button>
+  <view wx:if="{{!items.length && !loading && !error}}" class="empty">暂无小组，创建并邀请好友后返回此页继续。<navigator
+      url="/pages/groups/create">创建小组</navigator>
+  </view>
+</view>

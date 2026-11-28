@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "消费审批", "usingComponents": {} }
+{
+  "navigationBarTitleText": "基础能力",
+  "usingComponents": {
+    "cloud-tip-modal": "/components/cloudTipModal/index"
+  }
+}

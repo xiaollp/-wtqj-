@@ -1,14 +1,21 @@
-const { callApi } = require('../shared/api');
+const {
+  callApi
+} = require('../utils/api');
+exports.create = (params = {}, options = {}) => callApi('applications.create', params, options);
+exports.list = (params = {}, options = {}) => callApi('applications.list', params, options);
+exports.get = (params = {}, options = {}) => callApi('applications.get', params, options);
+exports.share = (params = {}, options = {}) => callApi('applications.share', params, options);
+exports.getInvitation = (params = {}, options = {}) => callApi('applications.getInvitation', params, options);
+exports.acceptInvitation = (params = {}, options = {}) => callApi('applications.acceptInvitation', params,
+  options);
+exports.invitations = (params = {}, options = {}) => callApi('applications.invitations', params, options);
+exports.withdraw = (params = {}, options = {}) => callApi('applications.withdraw', params, options);
+exports.setValidity = (params = {}, options = {}) => callApi('applications.setValidity', params, options);
 
-module.exports = {
-  createApplication: (params, context) => callApi('applications.create', { ...params, ...context }),
-  listApplications: params => callApi('applications.list', params),
-  getApplication: applicationId => callApi('applications.get', { application_id: applicationId }),
-  shareApplication: (params, context) => callApi('applications.share', { ...params, ...context }),
-  getInvitation: cardId => callApi('applications.getInvitation', { card_id: cardId }),
-  listInvitations: params => callApi('applications.invitations', params),
-  acceptInvitation: (params, context) => callApi('applications.acceptInvitation', { ...params, ...context }),
-  withdrawApplication: (params, context) => callApi('applications.withdraw', { ...params, ...context }),
-  setValidity: (params, context) => callApi('applications.setValidity', { ...params, ...context }),
-  getFileUrls: fileIds => callApi('support.getFileUrls', { file_ids: fileIds })
-};
+exports.listApplications = exports.list;
+exports.getApplication = id => exports.get({
+  application_id: id
+});
+exports.getFileUrls = file_ids => require('./support').getFileUrls({
+  file_ids
+});

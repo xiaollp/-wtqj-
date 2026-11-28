@@ -45,8 +45,8 @@
     "disableSWC": true
   },
   "appid": "wx357a9d40d96b809d",
-  "projectname": "expense-approval",
-  "libVersion": "3.18.0",
+  "projectname": "A-offline-demo",
+  "libVersion": "3.6.5",
   "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
   "condition": {
     "search": {
@@ -62,7 +62,13 @@
       "list": []
     },
     "miniprogram": {
-      "list": []
+      "list": [
+        {
+          "id": -1,
+          "name": "欢迎页",
+          "pathName": "pages/login/index"
+        }
+      ]
     }
   },
   "compileType": "miniprogram",

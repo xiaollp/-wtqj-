@@ -1,6 +1,14 @@
 {
-  "name": "expense-approval-c", "version": "1.0.0", "private": true,
-  "description": "消费审批小程序 C 后端与原始示例工程",
-  "scripts": { "test": "node --test test/business.test.js test/cloud-store.test.js test/miniprogram.test.js test/database.test.js", "demo": "node scripts/demo.js", "db": "node scripts/database.js" },
-  "engines": { "node": ">=18" }
+  "name": "consumption-approval-integrated",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.js && node --test test/*.test.js",
+    "test:a": "node tests/run.js",
+    "test:team": "node --test test/*.test.js",
+    "test:login": "node --test test/real-login.test.js",
+    "db": "node scripts/database.js",
+    "admin": "node scripts/serve-admin.cjs",
+    "test:offline": "node --test test/offline-demo.test.js",
+    "demo:scenario": "node tests/run.js && node --test test/miniprogram.test.js"
+  }
 }

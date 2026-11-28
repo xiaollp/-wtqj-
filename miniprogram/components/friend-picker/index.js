@@ -1,26 +1,61 @@
-const { listFriends } = require('../../services/friends');
-const { errorMessage } = require('../../shared/api');
+const {
+  listFriends
+} = require('../../services/friends');
+const {
+  errorMessage
+} = require('../../shared/api');
 
 Component({
   properties: {
-    selected: { type: Array, value: [] },
-    max: { type: Number, value: 3 },
-    disabled: { type: Boolean, value: false }
+    selected: {
+      type: Array,
+      value: []
+    },
+    max: {
+      type: Number,
+      value: 3
+    },
+    disabled: {
+      type: Boolean,
+      value: false
+    }
   },
-  data: { items: [], cursor: null, loading: false, error: '', limitHint: '' },
-  lifetimes: { attached() { this.load(); } },
+  data: {
+    items: [],
+    cursor: null,
+    loading: false,
+    error: '',
+    limitHint: ''
+  },
+  lifetimes: {
+    attached() {
+      this.load();
+    }
+  },
   methods: {
     async load() {
       if (this.data.loading) return;
       const cursor = this.data.cursor;
-      this.setData({ loading: true, error: '' });
+      this.setData({
+        loading: true,
+        error: ''
+      });
       try {
-        const data = await listFriends(cursor ? { cursor } : {});
-        this.setData({ items: cursor ? this.data.items.concat(data.items) : data.items, cursor: data.next_cursor });
+        const data = await listFriends(cursor ? {
+          cursor
+        } : {});
+        this.setData({
+          items: cursor ? this.data.items.concat(data.items) : data.items,
+          cursor: data.next_cursor
+        });
       } catch (error) {
-        this.setData({ error: errorMessage(error) });
+        this.setData({
+          error: errorMessage(error)
+        });
       } finally {
-        this.setData({ loading: false });
+        this.setData({
+          loading: false
+        });
       }
     },
     toggle(event) {
@@ -31,11 +66,17 @@ Component({
       if (index >= 0) selected.splice(index, 1);
       else if (selected.length < this.data.max) selected.push(id);
       else {
-        this.setData({ limitHint: '最多可选择 ' + this.data.max + ' 位好友' });
+        this.setData({
+          limitHint: '最多可选择 ' + this.data.max + ' 位好友'
+        });
         return;
       }
-      this.setData({ limitHint: '' });
-      this.triggerEvent('change', { ids: selected });
+      this.setData({
+        limitHint: ''
+      });
+      this.triggerEvent('change', {
+        ids: selected
+      });
     }
   }
 });

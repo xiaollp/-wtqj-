@@ -1,0 +1,29 @@
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>{{mock ? '请先进入小程序' : '进入页面后将自动识别微信身份；失败时可在上方重试。'}}</text><button
+      wx:if="{{mock}}" bindtap="nav" data-route="login">进入小程序</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button
+        bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <picker range="{{filters}}" value="{{filterIndex}}" bindchange="filter">
+      <view class="picker">状态：{{filters[filterIndex]}}</view>
+    </picker>
+    <view wx:for="{{items}}" wx:key="application_id" class="card" bindtap="open" data-index="{{index}}"><text
+        class="badge">{{item.statusText}} · {{item.mode}}</text><text
+        class="heading">{{item.description}}</text><text>¥{{item.priceText}} · {{item.tag}}</text>
+      <view wx:if="{{item.opinion}}" class="muted">我的意见：{{item.opinion.decision}}
+        {{item.opinion.comment_visible ? item.opinion.comment : ''}}</view>
+    </view>
+    <view wx:if="{{!items.length && !loading}}" class="empty">暂无记录</view><button wx:if="{{cursor}}"
+      bindtap="more" disabled="{{loading}}">加载更多</button><button bindtap="refresh"
+      disabled="{{loading}}">刷新</button>
+  </block>
+</view>

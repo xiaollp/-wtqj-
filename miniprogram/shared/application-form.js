@@ -18,4 +18,8 @@ function parsePrice(input) {
   return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
 }
 
-module.exports = { tags, suggestTag, parsePrice };
+module.exports = {
+  tags,
+  suggestTag,
+  parsePrice
+};

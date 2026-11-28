@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "多人会审",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "friend-picker": "/components/friend-picker/index"
+  }
+}

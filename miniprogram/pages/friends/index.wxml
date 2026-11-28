@@ -1,35 +1,51 @@
-<view class="screen">
-  <view class="panel stack">
-    <view class="heading">添加审批好友</view>
-    <view class="muted">好友领取微信邀请后，请在「我发出的」确认对方身份。</view>
-    <button class="btn" loading="{{saving}}" disabled="{{saving}}" bindtap="create">生成好友邀请</button>
-    <button wx:if="{{card}}" class="btn soft" open-type="share">转发好友邀请</button>
-    <view wx:if="{{writeError}}" class="error">{{writeError}}<view wx:if="{{requestId}}" class="muted" selectable>请求编号 {{requestId}}</view></view>
-  </view>
-  <view class="options field">
-    <view wx:for="{{tabs}}" wx:key="id" role="button" class="option {{tab === item.id ? 'active' : ''}}" data-tab="{{item.id}}" bindtap="switchTab">{{item.label}}</view>
-  </view>
-  <view class="panel">
-    <block wx:if="{{tab === 'friends'}}">
-      <view wx:for="{{items}}" wx:key="user_id" class="item">{{item.nickname || '微信好友'}}</view>
-    </block>
-    <block wx:else>
-      <view wx:for="{{items}}" wx:key="invitation_id" class="item stack">
-        <view class="row">
-          <text>{{tab === 'SENT' ? (item.invitee.nickname || (item.invitee ? '微信好友' : '尚未领取')) : (item.inviter.nickname || '微信好友')}}</text>
-          <text class="badge">{{item.statusLabel}}</text>
-        </view>
-        <view class="muted">邀请截止 {{item.expiry}}</view>
-        <view wx:if="{{tab === 'SENT' && item.status === 'CLAIMED'}}" class="options">
-          <button class="btn inline" disabled="{{saving}}" data-id="{{item.invitation_id}}" data-decision="ACCEPT" bindtap="confirm">确认好友</button>
-          <button class="btn soft inline" disabled="{{saving}}" data-id="{{item.invitation_id}}" data-decision="REJECT" bindtap="confirm">拒绝</button>
-        </view>
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>{{mock ? '请先进入小程序' : '进入页面后将自动识别微信身份；失败时可在上方重试。'}}</text><button
+      wx:if="{{mock}}" bindtap="nav" data-route="login">进入小程序</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button
+        bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <view class="card"><text class="heading">邀请应用内好友</text><text class="muted">创建 → 转发 → 对方领取 →
+        你确认。领取本身不会建立好友关系。</text><button class="primary" bindtap="create"
+        disabled="{{!writable || busy || unknown}}">创建好友邀请</button>
+      <block wx:if="{{sharePath}}">
+        <view class="share-card">
+          <image class="thumb" src="/images/default-goods-image.png" /><text
+            class="heading">邀请你成为应用内好友</text><text class="muted">好友关系需双方确认，不会读取微信通讯录。</text>
+        </view><button open-type="share">转发给微信好友</button>
+      </block>
+
+    </view>
+    <view class="card"><text class="heading">已确认好友</text>
+      <view wx:for="{{items}}" wx:key="user_id" class="row">{{item.nickname || item.user_id}}</view>
+      <view wx:if="{{!items.length}}" class="empty">暂无已确认好友</view><button wx:if="{{cursor}}"
+        bindtap="more">加载更多好友</button>
+    </view>
+    <view class="card"><text class="heading">邀请记录</text>
+      <radio-group bindchange="direction"><label>
+          <radio value="SENT" checked="{{direction === 'SENT'}}" />发出的
+        </label><label>
+          <radio value="RECEIVED" checked="{{direction === 'RECEIVED'}}" />收到的
+        </label></radio-group>
+      <view wx:for="{{invitations}}" wx:key="invitation_id" class="row"><text>{{item.inviter.nickname}} →
+          {{item.invitee.nickname || '等待领取'}} · {{item.status}}</text>
+        <block wx:if="{{direction === 'SENT' && item.status === 'CLAIMED'}}"><button bindtap="confirm"
+            data-id="{{item.invitation_id}}" data-decision="ACCEPT"
+            disabled="{{!writable || busy || unknown}}">确认成为好友</button>
+          <button bindtap="confirm" data-id="{{item.invitation_id}}" data-decision="REJECT"
+            disabled="{{!writable || busy || unknown}}">拒绝候选人</button>
+        </block>
       </view>
-    </block>
-    <view wx:if="{{loading}}" class="empty">正在加载…</view>
-    <view wx:elif="{{!items.length && !error}}" class="empty">{{tab === 'friends' ? '还没有已确认好友。' : '暂无好友邀请。'}}</view>
-    <view wx:if="{{error}}" class="error">{{error}}</view>
-    <button wx:if="{{error}}" class="btn soft" bindtap="retry">重试</button>
-    <button wx:elif="{{cursor && !loading}}" class="btn soft" bindtap="more">加载更多</button>
-  </view>
+      <view wx:if="{{!invitations.length}}" class="empty">暂无邀请记录</view><button wx:if="{{inviteCursor}}"
+        bindtap="moreInvites">加载更多邀请</button>
+    </view>
+  </block>
 </view>

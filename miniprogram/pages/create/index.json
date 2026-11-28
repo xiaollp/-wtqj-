@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "发起消费申请",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "friend-picker": "/components/friend-picker/index"
+  }
+}

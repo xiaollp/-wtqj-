@@ -1,8 +1,8 @@
-const { callApi } = require('../shared/api');
+const {
+  callApi
+} = require('../utils/api');
+exports.submit = (params = {}, options = {}) => callApi('approvals.submit', params, options);
+exports.progress = (params = {}, options = {}) => callApi('approvals.progress', params, options);
+exports.history = (params = {}, options = {}) => callApi('approvals.history', params, options);
 
-module.exports = {
-  submitApproval: (params, context) => callApi('approvals.submit', { ...params, ...context }),
-  listTodos: params => callApi('approvals.todos', params),
-  listHistory: params => callApi('approvals.history', params),
-  getProgress: applicationId => callApi('approvals.progress', { application_id: applicationId })
-};
+exports.todos = (params = {}) => require('../utils/api').callApi('approvals.todos', params);

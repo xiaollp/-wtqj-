@@ -1,0 +1,35 @@
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>{{mock ? '请先进入小程序' : '进入页面后将自动识别微信身份；失败时可在上方重试。'}}</text><button
+      wx:if="{{mock}}" bindtap="nav" data-route="login">进入小程序</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button
+        bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <view wx:if="{{mock}}" class="card"><text>打开有权限的申请（会审 / 联调）</text><input value="{{applicationId}}"
+        data-field="applicationId" bindinput="field" placeholder="申请 ID" /><button
+        bindtap="openId">查询申请</button><button bindtap="nav" data-route="accept">打开分享邀请接收页</button></view>
+    <view class="card"><text class="heading">待我审批</text>
+      <view wx:for="{{todos}}" wx:key="application_id" class="row" bindtap="openTodo"
+        data-id="{{item.application_id}}">{{item.description}} · {{item.mode}} · ¥{{item.priceText}}</view>
+      <text wx:if="{{!todos.length}}" class="muted">暂无待办</text>
+      <button wx:if="{{todoCursor}}" bindtap="moreTodos">更多待办</button>
+    </view>
+    <view class="notice">邀请接受前不展示申请正文。会审及小组资格已在上方待办统一展示。</view>
+    <view wx:for="{{items}}" wx:key="invitation_id" class="card"><text>{{item.inviter.nickname}}
+        邀请你审批</text><text class="badge">{{item.status}}</text><button wx:if="{{item.status === 'PENDING'}}"
+        bindtap="accept" data-index="{{index}}" disabled="{{!writable || busy || unknown}}">接受邀请并查看</button>
+      <button wx:if="{{item.status === 'ACCEPTED'}}" bindtap="open" data-index="{{index}}">查看申请</button>
+    </view>
+    <view wx:if="{{!items.length && !loading}}" class="empty">暂无记录</view><button wx:if="{{cursor}}"
+      bindtap="more" disabled="{{loading}}">加载更多</button><button bindtap="refresh"
+      disabled="{{loading}}">刷新</button>
+  </block>
+</view>

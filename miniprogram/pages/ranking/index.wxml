@@ -1,0 +1,12 @@
+<view class="page">
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>请先登录后使用</text><button bindtap="nav" data-route="profile">前往登录</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <view class="card"><text class="heading">锐评榜</text><text class="muted">本模块由 B 开发，真实页面尚未交付。路由在 utils/routes.js 集中接入。</text></view>
+  </block>
+</view>

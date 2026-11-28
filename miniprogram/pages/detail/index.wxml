@@ -1,0 +1,64 @@
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view wx:if="{{created && application}}" class="notice">申请已创建。可在下方邀请好友；审批结果会在此更新。</view>
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>{{mock ? '请先进入小程序' : '进入页面后将自动识别微信身份；失败时可在上方重试。'}}</text><button
+      wx:if="{{mock}}" bindtap="nav" data-route="login">进入小程序</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button
+        bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <block wx:if="{{application}}">
+      <view class="hero"><text
+          class="title">{{application.statusText}}</text><text>审批截止：{{application.deadlineText}}</text>
+        <view>模式：{{application.mode}} {{application.review_rule}}</view>
+      </view>
+      <view wx:if="{{progress}}" class="card"><text class="heading">审批进度</text><text>同意
+          {{progress.approved_count}} · 拒绝 {{progress.rejected_count}} · 待处理 {{progress.pending_count}}</text>
+        <view wx:for="{{progress.participants}}" wx:key="user.user_id" class="row">
+          <text>{{item.user.nickname}} · {{item.decision}} · {{item.qualification_status}}</text>
+          <view wx:if="{{item.opinion.comment_visible}}" class="body">{{item.opinion.comment}}</view><text
+            wx:elif="{{item.opinion.hidden_reason}}" class="muted">正文已隐藏，审批决定保留</text>
+        </view>
+      </view>
+      <view class="card"><text class="price">¥ {{application.priceText}}</text><text
+          class="badge">{{application.tag}} · {{application.owner.nickname}}</text>
+        <view class="body">{{application.description}}</view><button wx:if="{{application.image_ids.length}}"
+          bindtap="preview">安全预览 {{application.image_ids.length}} 张截图</button>
+        <view class="muted">消费有效期：{{application.validityText}}</view><button
+          wx:if="{{application.status !== 'PENDING'}}" bindtap="to" data-route="artifacts">审批总结</button>
+        <button wx:if="{{application.status !== 'PENDING'}}" bindtap="to" data-route="artifacts">纪念卡片</button>
+        <button wx:if="{{mock}}" bindtap="copyId">复制申请 ID（联调）</button>
+      </view>
+      <view class="card"><button class="primary" bindtap="to" data-route="approval"
+          disabled="{{!application.permissions.can_approve || !writable || busy}}">提交审批意见</button>
+        <button wx:if="{{application.owner.user_id === user.user_id && application.mode === 'NORMAL'}}"
+          bindtap="to" data-route="share"
+          disabled="{{!writable || application.status !== 'PENDING'}}">定向分享给好友</button><button
+          wx:if="{{application.permissions.can_start_review}}" bindtap="to" data-route="review"
+          disabled="{{!writable}}">开启多人会审</button><button wx:if="{{application.mode === 'JOINT'}}"
+          bindtap="to" data-route="review">查看会审规则及名单</button>
+        <button wx:if="{{application.mode === 'NORMAL' && application.owner.user_id === user.user_id}}"
+          bindtap="to" data-route="groupSelect"
+          disabled="{{!writable || application.status !== 'PENDING'}}">选择监督小组</button><button class="danger"
+          bindtap="withdraw"
+          disabled="{{!application.permissions.can_withdraw || !writable || busy || unknown}}">撤回申请</button>
+      </view>
+      <view wx:if="{{application.permissions.can_set_validity}}" class="card"><text
+          class="heading">设置消费有效期</text>
+        <picker mode="date" value="{{date}}" bindchange="field" data-field="date">
+          <view class="picker">{{date || '选择日期'}}</view>
+        </picker>
+        <picker mode="time" value="{{time}}" bindchange="field" data-field="time">
+          <view class="picker">{{time}}</view>
+        </picker><button bindtap="validity" disabled="{{!writable || busy || unknown}}">确认有效期</button>
+      </view>
+    </block><button bindtap="refresh" disabled="{{loading}}">刷新详情</button>
+  </block>
+</view>

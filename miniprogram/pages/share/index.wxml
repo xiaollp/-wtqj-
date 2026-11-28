@@ -1,0 +1,38 @@
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>{{mock ? '请先进入小程序' : '进入页面后将自动识别微信身份；失败时可在上方重试。'}}</text><button
+      wx:if="{{mock}}" bindtap="nav" data-route="login">进入小程序</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button
+        bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <view wx:if="{{application}}" class="card"><text class="heading">指定好友接收</text><text class="label">选择已确认好友
+        *</text>
+      <friend-picker selected="{{selectedIds}}" max="10" disabled="{{unknown || busy || !writable}}"
+        bindchange="selectPeople" />
+      <view wx:if="{{!friends.length}}" class="empty">暂无好友，请先到好友管理建立关系</view><button class="primary"
+        bindtap="share"
+        disabled="{{!writable || busy || unknown || application.status !== 'PENDING' || application.mode !== 'NORMAL'}}">生成分享邀请</button>
+      <block wx:if="{{sharePath}}">
+        <view class="share-card">
+          <image class="thumb" src="/images/default-goods-image.png" /><text
+            class="heading">邀请你参与消费审批</text><text class="muted">仅指定好友可以接受邀请，接受后按权限查看申请。</text>
+        </view><button open-type="share">转发给微信好友</button>
+      </block>
+      <text class="muted">卡片不包含正文、价格或截图，只有指定接收者可以接受邀请。</text>
+    </view>
+    <view class="card"><text class="heading">本申请的邀请记录</text>
+      <view wx:for="{{invitations}}" wx:key="invitation_id" class="row">{{item.invitee.nickname}} ·
+        {{item.status}}</view>
+      <view wx:if="{{!invitations.length}}" class="empty">当前分页暂无本申请记录</view><button wx:if="{{cursor}}"
+        bindtap="more">继续加载邀请记录</button>
+    </view>
+  </block>
+</view>

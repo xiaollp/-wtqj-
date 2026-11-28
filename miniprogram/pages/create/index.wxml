@@ -1,0 +1,52 @@
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view wx:if="{{mock}}" class="notice">离线体验 · 记录仅保存在本设备</view>
+  <view wx:if="{{!user}}" class="card"><text>{{mock ? '请先进入小程序' : '进入页面后将自动识别微信身份；失败时可在上方重试。'}}</text><button
+      wx:if="{{mock}}" bindtap="nav" data-route="login">进入小程序</button></view>
+  <view wx:elif="{{user.account_status === 'BANNED'}}" class="card">账号已封禁，仅可查看账号状态</view>
+  <block wx:else>
+    <view wx:if="{{user.account_status === 'LIMITED'}}" class="notice">账号受限：仅可读取已有信息</view>
+    <view wx:if="{{loading}}" class="muted">正在加载…</view>
+    <view wx:if="{{errorText}}" class="error">{{errorText}}</view>
+    <view wx:if="{{unknown}}" class="card"><text>提交结果未知，已保留原参数和幂等键。请勿更改内容或切换账号，先重试原请求确认结果。</text><button
+        bindtap="retryUnknown" loading="{{busy}}" disabled="{{busy}}">重试原请求</button></view>
+    <view class="card"><text class="heading">想买什么？</text><text class="label">商品描述 *</text><textarea
+        value="{{description}}" placeholder="用途、购买原因、已有替代品…" maxlength="1000" data-field="description"
+        bindinput="field" disabled="{{unknown}}" /><text class="label">预计金额（元）*</text><input type="digit"
+        value="{{price}}" data-field="price" bindinput="field" disabled="{{unknown}}"
+        placeholder="例如 99.90" /><text class="label">消费标签 *</text>
+      <picker range="{{tags}}" value="{{tagIndex}}" data-field="tagIndex" bindchange="field">
+        <view class="picker">{{tags[tagIndex]}}</view>
+      </picker><text class="label">审批时效 *</text>
+      <picker range="{{hours}}" value="{{hourIndex}}" data-field="hourIndex" bindchange="field">
+        <view class="picker">{{hours[hourIndex]}} 小时</view>
+      </picker><text class="label">申请模式 *</text>
+      <picker range="{{modeLabels}}" value="{{modeIndex}}" data-field="modeIndex" bindchange="field">
+        <view class="picker">{{modeLabels[modeIndex]}}</view>
+      </picker><text wx:if="{{modes[modeIndex] === 'GROUP'}}" class="muted">创建后选择监督小组，提交时确定本次审批成员。</text>
+      <block wx:if="{{modes[modeIndex] === 'JOINT'}}"><text class="label">选择已确认好友 *</text>
+        <friend-picker selected="{{selectedIds}}" max="3" disabled="{{unknown || busy || !writable}}"
+          bindchange="selectPeople" />
+        <view wx:if="{{!friends.length}}" class="empty">暂无好友，请先到好友管理建立关系</view><text class="label">会审规则</text>
+        <picker range="{{ruleLabels}}" value="{{ruleIndex}}" bindchange="field" data-field="ruleIndex"
+          disabled="{{unknown || busy}}">
+          <view class="picker">{{ruleLabels[ruleIndex]}}</view>
+        </picker><text class="muted">提交后审批名单固定，不能追加或替换审批人。</text>
+      </block>
+    </view>
+    <view class="card"><text class="heading">商品截图 · 最多 9 张</text>
+      <view wx:for="{{images}}" wx:key="path" class="row">
+        <image class="thumb" src="{{item.path}}" mode="aspectFill" /><text>{{item.status}}</text><button
+          wx:if="{{item.failed}}" size="mini" bindtap="retryImage" data-index="{{index}}"
+          disabled="{{uploading || unknown || !writable}}">重试上传</button><button size="mini" bindtap="remove"
+          data-index="{{index}}" disabled="{{uploading || unknown}}">移除</button>
+      </view>
+      <button bindtap="images" loading="{{uploading}}"
+        disabled="{{images.length >= 9 || uploading || unknown || !writable}}">选择图片并压缩上传</button>
+    </view><button class="primary" bindtap="submit" loading="{{busy}}"
+      disabled="{{!writable || busy || uploading || unknown}}">创建申请</button>
+  </block>
+</view>

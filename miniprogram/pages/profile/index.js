@@ -1,82 +1,87 @@
-const { login, updateProfile } = require('../../services/auth');
-const { getFileUrls } = require('../../services/applications');
-const { errorMessage } = require('../../shared/api');
-const { uploadImage } = require('../../shared/images');
-const { runWrite, forgetWrite } = require('../../shared/write');
+const {
+  define,
+  decorate,
+  allFriends
+} = require('../../utils/page');
+const routes = require('../../utils/routes');
+const session = require('../../utils/session');
+const {
+  showError
+} = require('../../utils/errors');
+const v = require('../../utils/validation');
 
-Page({
-  data: { loading: false, ready: false, saving: false, uploading: false, loadError: '', writeError: '',
-    requestId: '', nickname: '', avatarUrl: '', avatarPath: '', avatarFileId: '', success: '' },
-  onLoad() { this.load(); },
-  async load() {
-    if (this.data.loading) return;
-    this.setData({ loading: true, loadError: '' });
-    try {
-      const user = await login();
-      this.profile = user;
-      this.setData({ nickname: user.nickname || '', ready: true });
-      await this.previewSavedAvatar(user.avatar_file_id);
-    } catch (error) {
-      this.setData({ loadError: errorMessage(error) });
-    } finally {
-      this.setData({ loading: false });
+const auth = require('../../services/auth');
+const config = require('../../config/runtime');
+const files = require('../../utils/files');
+define({
+  data: {
+    nickname: '',
+    avatar_file_id: '',
+    avatarPath: ''
+  },
+  async refresh() {
+    this.setData({nickname:session.get().nickname || ''});
+    const id=session.get().avatar_file_id;
+    if(id){try{const r=await require('../../services/support').getFileUrls({file_ids:[id]});this.setData({avatarPath:r.items[0].url});}catch(e){this.setData({avatarPath:''});}}
+  },
+  logout() {
+    if(this.data.busy || this.data.unknown)return;
+    wx.showModal({title:'退出当前体验？',content:'本设备的资料和申请记录会保留。',success:r=>{if(r.confirm){try{session.logout();wx.reLaunch({url:'/pages/login/index'});}catch(e){showError(e);}}}});
+  },
+  afterWrite(r) {
+    if (r.user) {
+      session.set(r.user);
+      this.setData({
+        user: r.user,
+        writable: session.canWrite(),
+        nickname: r.user.nickname || '',
+        avatar_file_id: ''
+      });
     }
   },
-  async previewSavedAvatar(fileId) {
-    if (!fileId) return;
-    try {
-      const { items } = await getFileUrls([fileId]);
-      this.setData({ avatarUrl: items.length ? items[0].url : '' });
-    } catch (_) {
-      this.setData({ avatarUrl: '' });
-    }
-  },
-  changeNickname(event) {
-    forgetWrite(this, 'profile');
-    this.setData({ nickname: event.detail.value, writeError: '', success: '' });
-  },
-  chooseAvatar(event) {
-    const path = event.detail.avatarUrl;
-    if (!path || this.data.saving || this.data.uploading) return;
-    forgetWrite(this, 'profile');
-    this.setData({ avatarPath: path, avatarFileId: '', writeError: '', success: '' });
-  },
-  removeAvatarSelection() {
-    forgetWrite(this, 'profile');
-    this.setData({ avatarPath: '', avatarFileId: '', writeError: '', success: '' });
-  },
-  async save() {
-    if (this.data.saving || this.data.loading || this.data.uploading || !this.profile) return;
-    const nickname = this.data.nickname.trim();
-    const fields = {};
-    if (nickname !== (this.profile.nickname || '')) {
-      if (!nickname || nickname.length > 64) {
-        this.setData({ writeError: '请输入 1～64 个字符的昵称' });
-        return;
-      }
-      fields.nickname = nickname;
-    }
-    if (this.data.avatarPath) {
-      this.setData({ uploading: true, writeError: '', success: '' });
-      try {
-        const avatarFileId = this.data.avatarFileId || await uploadImage(this.data.avatarPath);
-        this.setData({ avatarFileId });
-        fields.avatar_file_id = avatarFileId;
-      } catch (error) {
-        this.setData({ writeError: errorMessage(error) });
-        return;
-      } finally {
-        this.setData({ uploading: false });
-      }
-    }
-    if (!Object.keys(fields).length) {
-      this.setData({ success: '资料未修改' });
+  login() {
+    if (!config.USE_MOCK) {
+      session.invalidate();
+      this.retryLogin();
       return;
     }
-    await runWrite(this, 'profile', updateProfile, fields, async ({ user }) => {
-      this.profile = user;
-      this.setData({ nickname: user.nickname || '', avatarUrl: this.data.avatarPath || this.data.avatarUrl,
-        avatarFileId: '', avatarPath: '', success: '资料已保存' });
+    this.write('auth.login', {}, auth.login, r => this.afterWrite(r));
+  },
+  async avatar(e) {
+    if (this.data.uploading) return;
+    this.setData({
+      uploading: true
     });
+    try {
+      if (!e.detail.avatarUrl) return;
+      const f = await files.uploadImage(e.detail.avatarUrl);
+      this.setData({
+        avatar_file_id: f.file_id,
+        avatarPath: e.detail.avatarUrl
+      });
+    } catch (e) {
+      if (!/cancel/.test(e.errMsg || '')) showError(e);
+    } finally {
+      this.setData({
+        uploading: false
+      });
+    }
+  },
+  previewAvatar() {
+    const id = this.data.avatar_file_id || this.data.user.avatar_file_id;
+    if (id) files.previewFiles([id]).catch(showError);
+  },
+  save() {
+    try {
+      const nickname = this.data.nickname.trim();
+      v.check(nickname.length <= 64, '昵称最多 64 字符');
+      const p = {};
+      if (nickname) p.nickname = nickname;
+      if (this.data.avatar_file_id) p.avatar_file_id = this.data.avatar_file_id;
+      v.check(Object.keys(p).length > 0, '请选择头像或填写昵称后保存');
+      this.write('auth.profile', p, auth.profile, r => this.afterWrite(r));
+    } catch (e) {
+      showError(e);
+    }
   }
 });

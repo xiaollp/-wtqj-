@@ -1,23 +1,26 @@
-<view class="screen">
-  <view wx:if="{{loading}}" class="empty">正在加载资料…</view>
-  <view wx:if="{{loadError}}" class="panel stack">
-    <view class="error">{{loadError}}</view>
-    <button class="btn soft" bindtap="load">重新登录</button>
+<view class="page">
+  <view wx:if="{{!mock}}" class="notice">真实云开发模式</view>
+  <view wx:if="{{loginLoading}}" class="card">正在识别微信身份…</view>
+  <view wx:if="{{loginError}}" class="error">登录未完成：{{loginError}}（{{loginCode}}）<button bindtap="retryLogin"
+      disabled="{{loginLoading}}">重试微信登录</button></view>
+  <view class="notice">{{mock ? '离线体验 · 未验证云端身份' : '微信云开发模式'}}</view>
+  <view class="card"><text class="title">{{user.nickname || '我的资料'}}</text><text class="muted">{{mock ? '资料与记录保存在当前设备' : user.account_status}}</text></view>
+  <view wx:if="{{user.account_status !== 'BANNED' && user}}" class="card"><image wx:if="{{avatarPath}}" class="thumb" src="{{avatarPath}}" mode="aspectFill"/><text class="label">昵称（选填）</text><input type="nickname" bindchange="field" value="{{nickname}}" maxlength="64"
+      data-field="nickname" bindinput="field" disabled="{{!writable || unknown}}" /><button
+      open-type="chooseAvatar" bindchooseavatar="avatar" loading="{{uploading}}"
+      disabled="{{!writable || uploading || unknown}}">选择头像</button>
+    <text wx:if="{{avatar_file_id}}" class="muted">头像已准备好，保存资料后生效</text><button
+      bindtap="previewAvatar">预览头像</button>
+    <button class="primary" bindtap="save"
+      disabled="{{!writable || busy || uploading || unknown}}">保存资料</button>
+    <button bindtap="nav" data-route="statistics">统计看板</button><button bindtap="nav"
+      data-route="notifications">通知设置</button>
+    <button bindtap="nav" data-route="friends">好友管理</button><button bindtap="nav"
+      data-route="history">审批历史</button><button bindtap="nav" data-route="artifacts">纪念与总结</button>
+    <button bindtap="nav" data-route="templates">我的锐评模板</button>
   </view>
-  <view wx:if="{{ready}}" class="panel stack">
-    <view class="heading">个人资料</view>
-    <view class="row">
-      <image wx:if="{{avatarPath || avatarUrl}}" class="thumb" src="{{avatarPath || avatarUrl}}" mode="aspectFill" />
-      <view wx:else class="muted">头像</view>
-      <button class="btn soft inline" open-type="chooseAvatar" disabled="{{loading || uploading || saving}}" bindchooseavatar="chooseAvatar">选择头像</button>
-    </view>
-    <button wx:if="{{avatarPath}}" class="btn soft" bindtap="removeAvatarSelection" disabled="{{uploading || saving}}">取消更换头像</button>
-    <view class="field">
-      <label class="label" for="nickname">昵称</label>
-      <input id="nickname" class="input" type="nickname" maxlength="64" placeholder="输入昵称" value="{{nickname}}" disabled="{{loading || uploading || saving}}" bindinput="changeNickname" />
-    </view>
-    <view wx:if="{{success}}" class="notice">{{success}}</view>
-    <view wx:if="{{writeError}}" class="error">{{writeError}}<view wx:if="{{requestId}}" class="muted" selectable>请求编号 {{requestId}}</view></view>
-    <button class="btn" loading="{{saving || uploading}}" disabled="{{loading || saving || uploading}}" bindtap="save">保存资料</button>
-  </view>
+  <button bindtap="logout" disabled="{{busy || unknown}}">退出当前体验</button>
+  <view wx:if="{{unknown}}" class="error">结果未知，请先重试原请求<button bindtap="retryUnknown"
+      disabled="{{busy}}">重试</button></view>
+  <view wx:if="{{user.account_status === 'BANNED'}}" class="error">账号已封禁</view>
 </view>

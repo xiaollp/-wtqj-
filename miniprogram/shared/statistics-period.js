@@ -1,6 +1,7 @@
 function monthLabel(date) {
   return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
 }
+
 function statisticsPeriod(period, range, now = new Date()) {
   const maxMonth = monthLabel(now);
   const valid = typeof period === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(period);
@@ -14,4 +15,7 @@ function statisticsPeriod(period, range, now = new Date()) {
     from_to: [start, end]
   };
 }
-module.exports = { monthLabel, statisticsPeriod };
+module.exports = {
+  monthLabel,
+  statisticsPeriod
+};
