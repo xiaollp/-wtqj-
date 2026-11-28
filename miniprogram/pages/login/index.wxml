@@ -1,4 +1,4 @@
-﻿<view class="page welcome">
+<view class="page welcome">
   <view class="brand">消费审批</view><view class="intro">每次消费，多一份思考。记录想买的东西，听听好友的建议。</view>
   <view class="card">
     <button class="avatar-button" open-type="chooseAvatar" bindchooseavatar="avatar" binderror="avatarError" disabled="{{busy}}"><image class="avatar-image" src="{{avatarPath || '/images/avatar.png'}}" mode="aspectFill" /></button>
@@ -15,4 +15,3 @@
   <view wx:if="{{credentialNote}}" class="avatar-hint">{{credentialNote}}</view>
   <button class="privacy" bindtap="privacy">隐私与使用说明</button>
 </view>
-

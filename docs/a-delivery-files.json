@@ -40,7 +40,7 @@
     {
       "path": "A部分离线演示与GitHub交付说明.md",
       "source": "A / 工程集成",
-      "sha256": "c42794353a1fb8ef13ad5c934d0dd6c9372a1fef9990cb7e8e3e953bfa269062"
+      "sha256": "d80205bbac05d1249a6335b6bcccb86c45422c4a84484c3bbdb90e83c9bd1ba1"
     },
     {
       "path": "cloudfunctions/api/app.js",
@@ -1185,7 +1185,7 @@
     {
       "path": "miniprogram/pages/login/index.wxml",
       "source": "A / 工程集成",
-      "sha256": "6c0158ba9c42bdd99f11cbc6523f721365f18d3d62f9eac9cacaf7d214e03db8"
+      "sha256": "1cb82d75624e9412fd028d3062b7a502ee8f9d00d6058c3cd56edaf2cb81f73c"
     },
     {
       "path": "miniprogram/pages/login/index.wxss",
